@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- <link rel="stylesheet" type="text/css"  href="../frontend/chattingPageCSS.css"> -->
+  <meta charset="UTF-8">
+  <title>ShareChat</title>
+
+<style>
+    body {
+  margin: 0;
+  font-family: 'Segoe UI', sans-serif;
+  background-color: #e0f7ff;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between; /* left, center, right alignment */
+  align-items: center;
+  padding: 20px 20px  ;
+  background-color: #b3e5fc;
+  font-size: 18px;
+  font-weight: bold;
+  color: #007acc;
+  position: relative;
+}
+
+.header-center {
+  position: absolute; /* keeps ShareChat centered */
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 36px;
+}
+
+.header-left {
+  font-size: 16px;
+  padding-left: 120px;
+}
+
+.header-right button {
+  margin-left: 10px;
+  padding: 5px 10px;
+  font-size: 14px;
+  cursor: pointer;
+  background-color: #007acc;
+  color: white;
+  border: none;
+  border-radius: 4px;
+}
+
+.header-right button:hover {
+  background-color: #005f99;
+}
+
+
+.main-container {
+  display: flex;
+  height: calc(100vh - 80px);
+}
+
+/* Left panel (1/4 width) */
+.left-panel {
+  flex: 1;
+  background-color: #d0f0ff;
+  display: flex;
+  flex-direction: column;
+  border-right: 5px solid #b3e5fc;
+}
+
+.tabs {
+  display: flex;
+  justify-content: space-around;
+  padding: 5px;
+  background-color: #91d6f6;
+  font-weight: bold;
+}
+
+.tab {
+  cursor: pointer;
+  padding: 10px;
+  border-radius: 6px;
+  background-color: rgb(150, 201, 224);
+}
+
+.tab.active {
+  background-color: #29b6f6;
+  color: white;
+}
+
+.list {
+  flex-grow: 1;
+  overflow-y: auto;
+  padding: 10px;
+}
+
+.list-item {
+  background-color: #ffffff;
+  margin-bottom: 10px;
+  padding: 10px;
+  border-radius: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.list-item button {
+  background-color: #29b6f6;
+  color: white;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.chat-button {
+    background-color: #007bff;
+}
+
+.chat-button:hover {
+    background-color: #0056b3;
+}
+
+.join-button {
+    background-color: #28a745;
+}
+
+.join-button:hover {
+    background-color: #1e7e34;
+}
+
+/* Right panel (3/4 width) */
+.right-panel {
+  flex: 3;
+  display: flex;
+  flex-direction: column;
+  background-color: #e1f5fe;
+  padding: 0px;
+  position: relative;
+}
+
+.chat-header {
+  text-align: center;
+  font-size: 24px;
+  padding: 10px 0;
+  color: #0288d1;
+  font-weight: bold;
+  border-bottom: 2px solid #81d4fa;
+}
+
+.chat-box {
+  flex: 1; /* adjust as needed */
+  overflow-y: auto;
+  padding: 10px;
+  background-color: #e0f7fa; /* light sky blue background */
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-radius: 8px;
+  border: 1px solid #b2ebf2;
+}
+
+.message {
+  max-width: 70%;
+  padding: 10px 15px;
+  border-radius: 20px;
+  word-wrap: break-word;
+  font-family: Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+/* Messages from others - left side */
+.message.left {
+  align-self: flex-start;
+  background-color: #ffffff;
+  color: #333;
+  border-top-left-radius: 0;
+}
+
+/* Sender's own messages - right side */
+.message.right {
+  align-self: flex-end;
+  background-color: #81d4fa;
+  color: #000;
+  border-top-right-radius: 0;
+}
+
+.time {
+  font-size: 10px;
+  color: gray;
+  margin-top: 4px;
+}
+
+.time.left {
+  align-self: flex-start;
+}
+
+.time.right {
+  align-self: flex-end;
+}
+
+
+.chat-input {
+  display: flex;
+  gap: 10px;
+  padding: 10px;
+  border-top: 2px solid #81d4fa;
+  background-color: #b2ebf2;
+}
+
+.chat-input input {
+  flex: 1;
+  padding: 10px;
+  border-radius: 6px;
+  border: 1px solid #81d4fa;
+}
+
+.chat-input button {
+  padding: 10px 20px;
+  background-color: #0288d1;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+   </style>
+   
+</head>
+<body>
+  <div class="header">
+  <div class="header-left" id="currentUser">Shariful</div>
+  <div class="header-center">ShareChat</div>
+  <div class="header-right">
+    <button id="enableSound">Enable Alarm Sound</button>
+    <button onclick="goHome()">Home</button>
+    <button onclick="logout()">Log Out</button>
+  </div>
+</div>
+
+
+
+<!-- Alarm UI -->
+<!-- <div id="alarmContainer" style="display:none; position:fixed; top:30%; left:50%; transform:translate(-50%, -50%); background:#fff; border:2px solid #007acc; padding:20px; border-radius:10px; text-align:center; box-shadow:0px 4px 8px rgba(0,0,0,0.3);">
+    <h2>⏰ Alarm!</h2>
+    <p>It's time!</p>
+    <button id="dismissAlarm">Dismiss</button>
+</div> -->
+
+
+
+
+
+
+
+  <div class="main-container">
+    <!-- Left column -->
+    <div class="left-panel">
+      <div class="tabs">
+        <div id="friendTab"  onclick="showList('friends')">Friends</div>
+        <div id="groupTab"  onclick="showList('groups')">Groups</div>
+      </div>
+ 
+      <div class="list" id="friendsList">
+        <!-- <div class="list-item">
+          <span>A</span><button id="chatBtn">Chat</button>
+        </div>
+        <div class="list-item">
+          <span>B</span><button>Chat</button>
+        </div> -->
+      </div>
+
+      <div class="list" id="groupsList" >
+        <!-- <div class="list-item">
+          <span>Group A</span><button>Join</button>
+        </div>
+        <div class="list-item">
+          <span>Group B</span><button>Join</button>
+        </div> -->
+      </div>
+    </div>
+
+    <!-- Right column -->
+    <div class="right-panel">
+      <div class="chat-header" id="chatTitle">
+        Name
+      </div>
+
+
+      <div class="chat-box" id="chatBox">
+        <!-- <div style="font-size: 12px;" id="sendID">Shariful Islam</div>
+        <div class="message left">Hhgggggggggggggggggggggggggggggggggggi</div>
+        <div class="message right">Hehfuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuullo</div> -->
+      </div>
+
+      <form class="chat-input">
+        <input type="text" name="message" placeholder="Message" />
+        <button type="submit">Send</button>
+      </form>
+    </div>
+  </div>
+
+  <audio id="alarmSound"  preload="auto"></audio>
+
+  <audio id="notificationSound"  preload="auto" muted></audio>
+
+  <script src="/socket.io/socket.io.js"></script>
+
+  <script>
+
+     const socket=io('http://192.168.88.30:6100',{transports:["websocket"]});
+//const socket = io();
+
+    var IP_ADDRESS='192.168.88.30';
+    var PORT = 6100; 
+    const userListDiv = document.getElementById('friendsList');
+    userListDiv.className="list"
+    const groupListDiv = document.getElementById('groupsList');
+    groupListDiv.className="list"
+    const friendTab=document.getElementById('friendTab')
+    const groupTab=document.getElementById('groupTab')
+    const input = document.querySelector('input[name="message"]');
+    // const alarmContainer = document.getElementById("alarmContainer");
+    var alarmSound = document.getElementById("alarmSound");
+    var notificationSound = document.getElementById("notificationSound");
+    const dismissButton = document.getElementById("dismissAlarm");
+
+
+
+    var chatBox = document.getElementById("chatBox");
+
+    var friendsArray = [];
+    var groupsArray = [];
+    
+
+    var currentUser,friendName,friendNameEncoded,groupName,groupName2="defaultGroup",chatType,urlSplits,currentUserEncoded,actualGroupName;
+
+    urlSplits = window.location.pathname.split('/');
+    currentUserEncoded=urlSplits[2]
+    currentUser=decodeURIComponent(urlSplits[2])
+    chatType=urlSplits[3]
+
+    document.getElementById('currentUser').innerText = currentUser;
+
+    if(chatType==='chatUser'){
+      friendNameEncoded=urlSplits[4];
+        friendName=decodeURIComponent(friendNameEncoded)
+        document.title="chatting with "+friendName
+        document.getElementById('chatTitle').innerText=friendName
+         groupListDiv.style.display='none'
+         friendTab.classList.toggle('active',true)
+         friendTab.className='tab active'
+         groupTab.className='tab'
+        window.addEventListener('load', loadNames);
+        groupName=currentUserEncoded+"@#$%^^%$$#"+friendNameEncoded;
+        groupName2=friendNameEncoded+"@#$%^^%$$#"+currentUserEncoded;
+
+        socket.emit("openChat",{currentUser,friendName});
+
+    } 
+    if(chatType==='chatGroup'){
+         groupName=decodeURIComponent(urlSplits[4])
+         document.title="chatting in "+groupName
+         document.getElementById('chatTitle').innerText=groupName
+         userListDiv.style.display='none'
+         groupTab.classList.toggle('active',true)
+         groupTab.className='tab active'
+         friendTab.className='tab'
+        window.addEventListener('load', loadGroups);
+
+    }
+
+
+    input.addEventListener('input', function(){
+
+
+      if(input.value.length>0){
+        socket.emit("isTypingSend",true,actualGroupName)
+      }
+      else if(input.value===null) socket.emit("isTypingSend",false,actualGroupName)
+      else socket.emit("isTypingSend",false,actualGroupName)
+    })
+
+
+      socket.on("isTypingBack",async (isTyping,actualGroupName)=>{
+        console.log("isTypingBack",isTyping,actualGroupName)
+        if(chatType==='chatUser'){
+          if(isTyping===true){
+            document.getElementById('chatTitle').innerText=friendName+" is typing..."
+          }
+          else{
+            document.getElementById('chatTitle').innerText=friendName
+          }
+        }
+      })
+
+    socket.emit('updateNewMessageNumberToZERO',currentUser,friendName); 
+    
+    socket.emit("toCreateGroup",{
+        groupName1: groupName,
+        groupName2:groupName2 
+      })
+
+      
+      socket.on('groupCreated',async a=>{
+        
+        actualGroupName=a;
+        console.log("group created",a)
+        socket.emit("isTypingSend",false,actualGroupName)
+      })
+
+        console.log("toCreateGroup called with:", groupName, groupName2,actualGroupName)
+
+
+
+      socket.emit('joinRoom',currentUser)
+
+      socket.on('notification', async (data) => {
+        if(chatType==='chatUser' && data.sender!==currentUser && data.sender!==friendName){
+         
+          userListDiv.querySelectorAll('.list-item').forEach(async item => {
+            const span = item.querySelector('span');
+            const name=span.firstChild.textContent.trim();
+            console.log("name",name,span.children.length)
+            const count=span.children.length;
+            
+            if (name=== data.sender) {
+              const response = await fetch("http://" + IP_ADDRESS + ":" + PORT + "/sounds/notification.wav");
+              const blob = await response.blob();
+              const url = URL.createObjectURL(blob);
+              notificationSound = new Audio(url);
+              await delay(500)
+              if(userInteracted){
+                notificationSound.currentTime = 0; // Reset sound to start
+              notificationSound.play()
+              }else{
+                console.log("Notification sound is muted, not playing");
+              }
+              
+              // notificationSound.play().then(() => {
+              //   document.addEventListener("click", () => {
+              //     console.log("Notification sound unmuted");
+              //     notificationSound.muted = false; 
+              //   }).catch(err => {
+              //     console.error("Error unmuting notification sound:", err);
+              //   });
+              //   console.log("Notification sound played successfully");
+              // });
+              
+              if(count===0){
+                const newMessageSpan = document.createElement('span');
+                newMessageSpan.innerText = `(${data.newMessageNumber})`;
+                span.appendChild(newMessageSpan);
+              }
+              else{
+                //outerSpan=span.querySelector('span').querySelector('span').innerText=` (${data.newMessageNumber})`
+               // console.log("span",span)
+                span.querySelector('span').innerText=` (${data.newMessageNumber})`
+              }
+              item.style.backgroundColor = '#ffcccb'; // Highlight the item
+            }
+          });
+        }
+      });
+
+
+
+document.querySelector('.chat-input').addEventListener('submit', function (e) {
+  e.preventDefault(); 
+
+  const message = input.value.trim();
+
+  if (message) {
+      socket.emit('chatMessage', {
+        sender: currentUser, 
+        message: message, 
+        time: new Date().toLocaleString(),
+        groupName1: groupName,
+        groupName2:groupName2 
+      },actualGroupName,friendName);
+    input.value = ''; 
+    socket.emit("isTypingSend",false,actualGroupName)
+  
+  }
+ 
+});
+
+
+socket.on('getMessages',async (data,groupNameBack)=>{
+ console.log("ALL DATA",data,groupNameBack,)
+createSingleMessageDiv(data.sender,data.message,data.time)
+ 
+//  if(groupNameBack=== groupName || (groupName2!=='defaultGroup' && groupNameBack===groupName2)){
+//   createSingleMessageDiv(data.sender,data.message,data.time)
+//  }
+  
+ 
+})
+
+socket.on('getAllMessages', async data=>{
+  console.log('getAllMessages',data)
+  if(data!=='empty'){
+    createChatContainer(data)
+  }
+  
+
+})
+
+
+window.addEventListener('load', loadAllMessages);
+
+
+async function loadAllMessages(){
+    //   if (!socket.connected) {
+    //     console.log("socket not connected") 
+    //     socket.emit('connect')  ;
+    // }
+    // else{
+    //   console.log("socket connected")
+    // }
+  socket.emit('getAllMessage',groupName,groupName2)
+
+}
+
+
+  function scrollToBottom() {
+    chatBox.scrollTop = chatBox.scrollHeight;
+  }
+
+
+
+
+async function createChatContainer(data){
+  data[0].messages.forEach((msg) => {
+  const sender = msg.sender;
+  const message = msg.message;
+  const time = msg.time;
+
+  createSingleMessageDiv(sender,message,time)
+  
+});
+}
+
+async function createSingleMessageDiv(sender,message,time){
+console.log(time)
+const date = new Date(time);
+
+
+  // Get hours, minutes, seconds
+  let hours = date.getHours();
+  const minutes = date.getMinutes().toString().padStart(2, '0');
+  const seconds = date.getSeconds().toString().padStart(2, '0');
+
+  // Convert to 12-hour format and AM/PM
+  const ampm = hours >= 12 ? 'PM' : 'AM';
+  hours = hours % 12 || 12; // Convert 0 to 12
+
+  // Get date parts
+  const day = date.getDate().toString().padStart(2, '0');
+  const month = (date.getMonth() + 1).toString().padStart(2, '0'); // Month is 0-indexed
+  const year = date.getFullYear();
+
+  // Format string
+  const formatted = `${hours}:${minutes}:${seconds} ${ampm} ${day}-${month}-${year}`;
+
+  time=formatted
+    const messageDiv=document.createElement('div')
+    const senderDiv=document.createElement('div')
+    const timeDiv=document.createElement('div')
+    timeDiv.className='time'
+    timeDiv.innerText=time
+    messageDiv.innerText=message
+    messageDiv.style.marginBottom='20px'
+
+    if(sender===currentUser){
+      messageDiv.className='message right'
+      timeDiv.className='time right'
+      messageDiv.append(timeDiv)
+      chatBox.append(messageDiv)
+    }
+    else{
+      senderDiv.innerText=sender
+      senderDiv.style="font-size: 12px"
+      messageDiv.className='message left'
+      timeDiv.className='time left'
+      chatBox.append(senderDiv)
+      messageDiv.append(timeDiv)
+    }
+
+    if(chatType==='chatUser'){
+        if(sender===currentUser ){
+          messageDiv.className='message right'
+          timeDiv.className='time right'
+          messageDiv.append(timeDiv)
+          chatBox.append(messageDiv)
+        }
+        else{
+          messageDiv.className='message left'
+          timeDiv.className='time left'
+          messageDiv.append(timeDiv)
+          chatBox.append(messageDiv)
+        }
+    }
+    else{
+      if(sender===currentUser ){
+        messageDiv.className='message right'
+        chatBox.append(messageDiv)
+      }
+      else{
+        senderDiv.innerText=sender
+        senderDiv.style="font-size: 12px"
+        messageDiv.className='message left'
+        chatBox.append(senderDiv)
+        chatBox.append(messageDiv)
+      }
+    }
+
+ scrollToBottom()
+
+    console.log(`Sender: ${sender}, Message: ${message}, Time: ${time}`);
+}
+
+socket.on('getFriendList',async (friends)=>{
+
+  if(friends===null || friends.length===0){
+    console.log("No friends found")
+    return
+  }
+
+
+  friends.forEach(friend=>{
+
+        console.log("friend",friend)
+
+        friendsArray.push(friend.friendName)
+
+
+
+        const userDiv= document.createElement('div')
+        userDiv.className='list-item'
+
+        const nameSpan= document.createElement('span')
+        nameSpan.innerText=friend.friendName
+
+        if(friend.friendName!==friendName && friend.newMessageCount>0){
+          console.log("newMessageCount",friend.newMessageCount)
+          console.log("friendName",friend.friendName)
+          const newMessageSpan = document.createElement('span');
+          newMessageSpan.innerText = `(${friend.newMessageCount})`;
+          nameSpan.appendChild(newMessageSpan);
+          userDiv.style.backgroundColor = '#ffcccb';
+        }
+
+        const chatBtn=document.createElement('button')
+        chatBtn.innerText='Chat'
+        chatBtn.classList='chat-button'
+        if(friend.friendName===friendName){
+          userDiv.style.backgroundColor="#4398d1"
+        }
+        
+
+        chatBtn.onclick=()=>{
+          window.location.href=`http://${IP_ADDRESS}:${PORT}/user/${currentUserEncoded}/chatUser/${friend.friendName}`
+        }
+
+        userDiv.appendChild(nameSpan);
+        userDiv.appendChild(chatBtn);
+        userListDiv.appendChild(userDiv);
+      })
+})
+
+
+
+
+
+async function loadNames(){
+
+  console.log("LoadNames called",actualGroupName)
+
+ 
+  socket.emit('sendFriendList',currentUser)
+
+
+
+
+     
+   
+    }
+
+
+
+async function loadGroups(){
+    console.log("group called")
+
+    var response= await fetch(`http://${IP_ADDRESS}:${PORT}/user/${currentUserEncoded}/getGroupList`)
+    var allGroupNames= await response.json()
+    
+
+      allGroupNames
+      .forEach(group=>{
+
+        groupsArray.push(group.groupName)
+
+        const groupDiv= document.createElement('div')
+        groupDiv.className='list-item'
+
+        const nameSpan= document.createElement('span')
+        nameSpan.innerText=group.groupName
+
+        const joinBtn=document.createElement('button')
+        joinBtn.innerText='Join'
+        joinBtn.classList='join-button'
+
+        if(group.groupName===groupName){
+          groupDiv.style.backgroundColor="#4398d1"
+        }
+
+        joinBtn.onclick=()=>{
+          window.location.href=`http://${IP_ADDRESS}:${PORT}/user/${currentUserEncoded}/chatGroup/${group.groupName}`
+        }
+
+        groupDiv.appendChild(nameSpan);
+        groupDiv.appendChild(joinBtn);
+        groupListDiv.insertBefore(groupDiv,groupListDiv.firstChild);
+      })
+   
+    }
+
+
+    
+
+
+
+
+
+    function showList(type) {
+        if(type==='friends'){
+            
+            userListDiv.style.display = 'block' 
+            groupListDiv.style.display =  'none';
+            friendTab.classList.toggle('active', true);
+            groupTab.classList.toggle('active',false);
+            userListDiv.innerHTML=''
+          loadNames()
+        }
+        else{
+            
+            groupListDiv.style.display = 'block' 
+            userListDiv.style.display =  'none';
+            groupTab.classList.toggle('active', true);
+            friendTab.classList.toggle('active',false);
+            groupListDiv.innerHTML=''
+            loadGroups()
+        }
+    }
+
+
+    function goHome() {
+      sessionStorage.setItem('currentUser', currentUserEncoded);
+      window.location.href = "http://" + IP_ADDRESS + ":" + PORT + "/user/" + currentUserEncoded; 
+    }
+
+    function logout() {
+
+        fetch(`http://${IP_ADDRESS}:${PORT}/logout`)
+        .then(() => {
+            // Remove from browser history so back button won't go there
+      window.location.replace("http://" + IP_ADDRESS + ":" + PORT + "/login"); // replaces page so user can't go back
+        })
+        .catch(err => console.error(err));
+    }
+
+
+let alarmAudio = null;
+
+async function loadAlarmSound() {
+    const response = await fetch("http://" + IP_ADDRESS + ":" + PORT + "/sounds/best_azan.mp3");
+    const blob = await response.blob();
+    const url = URL.createObjectURL(blob);
+    alarmSound = new Audio(url);
+
+    console.log(alarmSound, "Alarm sound loaded successfully");
+}
+    
+
+    let soundEnabled = false;
+
+      document.getElementById("enableSound").addEventListener("click", () => {
+          soundEnabled = true;
+          document.getElementById("alarmSound").play().catch(()=>{});
+          document.getElementById("alarmSound").pause();
+          alert("Alarm sound enabled! Now alarms will play automatically.");
+      });
+
+
+
+function setAlarm(time) {
+    if (!alarmTimes.includes(time)) {
+        alarmTimes.push(time);
+        console.log(`Alarm set for ${time}`);
+    }
+}
+    let alarmTimes = ["19:27","18:27","17:42","17:54"]; // store alarm times as "HH:MM"
+
+
+     function delay(time) {
+      return new Promise(resolve => setTimeout(resolve, time));
+    }
+
+setInterval( async() => {
+
+  let now = new Date();
+  let currentTime = now.toTimeString().slice(0, 5); // HH:MM format
+  console.log("Current time:", currentTime);
+
+    if (alarmTimes.includes(currentTime)) {
+      console.log("Alarm time reached:", currentTime);
+
+      loadAlarmSound()
+     // take some time to load the sound
+     await delay(1000);
+
+
+       showAlarm();
+        alarmTimes = alarmTimes.filter(t => t !== currentTime); // remove triggered alarm
+    }
+}, 1000);
+
+
+
+
+// Example: Trigger alarm later
+function showAlarm() {
+  console.log("showAlarm called");
+
+    if (soundEnabled) {
+
+      console.log("Alarm triggered!");
+            // alarmContainer.style.display = "block";
+           // alarmSound.load(); // Load the new source
+        alarmSound.play().catch(()=>{
+          console.error("Error playing alarm sound");
+        });
+        console.log("Alarm sound played");
+    } else {
+        console.log("Sound not enabled by user yet.");
+    }
+}
+
+document.addEventListener("mousemove", enableAudioPlayback);
+document.addEventListener("keydown", enableAudioPlayback);
+document.addEventListener("click", enableAudioPlayback);
+document.addEventListener("touchstart", enableAudioPlayback);
+
+let userInteracted = false;
+
+function enableAudioPlayback() {
+  console.log("User interaction detected, enabling audio playback");
+    if (!userInteracted) {
+        notificationSound.muted = false; // Allow sound later
+        userInteracted = true;
+
+        // Remove listeners once triggered
+        document.removeEventListener("mousemove", enableAudioPlayback);
+        document.removeEventListener("keydown", enableAudioPlayback);
+        document.removeEventListener("click", enableAudioPlayback);
+        document.removeEventListener("touchstart", enableAudioPlayback);
+    }
+}
+
+
+  </script>
+</body>
+</html>

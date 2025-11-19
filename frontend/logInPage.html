@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login Page</title>
+  <style>
+    body {
+      margin: 0;
+      background-color: deepskyblue;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .login-container {
+      text-align: center;
+      background: rgba(255, 255, 255, 0.2);
+      padding: 40px;
+      border-radius: 16px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    .login-title {
+      font-size: 48px;
+      font-weight: bold;
+      color: white;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+      margin-bottom: 30px;
+    }
+
+    input[type="text"],
+    input[type="password"] {
+      width: 250px;
+      padding: 12px;
+      margin: 10px 0;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+
+    button {
+      margin-top: 20px;
+      padding: 12px 30px;
+      font-size: 18px;
+      border: none;
+      border-radius: 8px;
+      background-color: #0066cc;
+      color: white;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    button:hover {
+      background-color: #004a99;
+    }
+
+    .alert {
+      margin-top: 20px;
+      color: #ffdddd;
+      background-color: rgba(255, 0, 0, 0.5);
+      padding: 10px;
+      border-radius: 8px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <form class="login-container" method="post">
+    <div class="login-title">Log In</div>
+    <input type="text" name="username" id="username" placeholder="Username" required/><br />
+    <input type="password" name="password" id="password" placeholder="Password" required/><br />
+    <button id="loginBtn" type="submit">Login</button>
+    <div id="alertBox" class="alert">Incorrect username or password.</div>
+  </form>
+
+
+    document.getElementById('loginBtn')?.addEventListener('click',async () => {
+      const username = (document.getElementById('username') ).value;
+      const password = (document.getElementById('password') ).value;
+
+      const alertBox = document.getElementById('alertBox');
+
+      if (!username || !password ) {
+        alertBox.style.display = 'block';
+        return;
+      } 
+
+      try {
+        // const response = await fetch('http://localhost:1000/login', {
+        //   method: 'POST',
+        //   headers: {
+        //     'Content-Type': 'application/json',
+        //   },
+        //   body: JSON.stringify({ username,password}),
+        // });
+
+       // console.log(response.ok)
+
+        // if (response.ok) {
+        //   const result = await response.json();
+        //   if(result.message==="go"){
+        //    // window.location.href=`http://localhost:1000/${encodeURIComponent(username)}`
+        //   }
+        //   else{
+        //     alert(result.message);
+        //   }
+          
+        // } else {
+        //   const error = await response.json();
+        //   alert('Server error: ' + error.message);
+        // }
+      } catch (err) {
+        alert('Error connecting to server.');
+       // console.error(err);
+      }
+    });
+  </script> -->
+</body>
+</html>
